@@ -5,9 +5,10 @@ This guide provides a step-by-step setup process for deploying codex-litellm wit
 ## Prerequisites
 
 Before beginning, ensure you have:
-- Node.js 18+ installed
 - Access to at least one LLM provider API key
 - Command line access
+
+**Note**: This project is written in Rust and uses npm for binary distribution. No Node.js development environment is required.
 
 ## Step 1: LiteLLM Backend Setup
 
@@ -66,37 +67,50 @@ litellm --config litellm-config.yaml --port 4000
 
 #### macOS, Linux, and Windows
 ```bash
-# Global installation via npm
+# Install via npm (binary distribution)
 npm install -g @avikalpa/codex-litellm
 
 # Verify installation
 codex-litellm --version
+
+# Optional: Create convenient alias
+echo 'alias cdxl="codex-litellm"' >> ~/.bashrc
+echo 'alias cdxl="CODEX_HOME=~/.codex-litellm codex-litellm"' >> ~/.bashrc
+source ~/.bashrc
 ```
 
 #### Termux (Android)
 ```bash
-# Install dependencies
+# Update package manager
 pkg update && pkg upgrade
-pkg install nodejs npm
 
 # Install codex-litellm
 npm install -g @avikalpa/codex-litellm
 
 # Verify installation
 codex-litellm --version
+
+# Optional: Create convenient alias
+echo 'alias cdxl="codex-litellm"' >> ~/.bashrc
+echo 'alias cdxl="CODEX_HOME=~/.codex-litellm codex-litellm"' >> ~/.bashrc
+source ~/.bashrc
 ```
 
 #### OpenWrt
 ```bash
-# Install Node.js runtime
+# Update package manager
 opkg update
-opkg install node node-npm
 
 # Install codex-litellm
 npm install -g @avikalpa/codex-litellm
 
 # Verify installation
 codex-litellm --version
+
+# Optional: Create convenient alias
+echo 'alias cdxl="codex-litellm"' >> ~/.profile
+echo 'alias cdxl="CODEX_HOME=~/.codex-litellm codex-litellm"' >> ~/.profile
+source ~/.profile
 ```
 
 ## Step 3: Environment Configuration
@@ -135,7 +149,7 @@ EOF
 
 ### Test Basic Functionality
 ```bash
-# Test simple query
+# Test simple query (or use alias: cdxl exec "...")
 codex-litellm exec "What is the capital of France?"
 
 # Test code generation
@@ -150,6 +164,8 @@ codex-litellm exec "List files in current directory and show their sizes"
 # Test interactive mode
 codex-litellm
 ```
+
+After setting up the alias, you can use `cdxl` instead of `codex-litellm` in all commands.
 
 ## Troubleshooting
 
