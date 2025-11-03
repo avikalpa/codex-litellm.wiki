@@ -23,7 +23,7 @@ This wiki focuses on the **four-tier caching architecture** implemented in codex
 
 ### Start here
 
-* **[🚀 Quick Start Guide](./Quick-Start)** — Get running in 5 minutes on any platform (npm, termux, openwrt)
+* **[🚀 Quick Start Guide](./Quick-Start)** — Get running in 5 minutes on any platform (termux, openwrt)
 * **[An Example of LiteLLM Configuration](./An-Example-of-LiteLLM-Configuration)** — production-ready baseline (Vercel-first, dual cache)
 * **[Model Routing Recipes](./Model-Routing-Recipes)** — latency/cost/code-heavy routing strategies
 * **[Embedding Geometry Shootout](./Embedding-Geometry-Shootout)** — how to test 005 vs TE3-Large vs OSS models

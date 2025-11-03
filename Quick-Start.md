@@ -244,4 +244,4 @@ This project is licensed under the MIT License. The upstream OpenAI Codex projec
 
 **Expected Setup Time**: 10-15 minutes depending on platform and network speed.
 
-**Minimum Requirements**: Node.js 18+, internet connection, LLM provider API access.
+**Minimum Requirements**: Command line access, internet connection, LLM provider API access.
