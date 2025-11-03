@@ -3,6 +3,7 @@
 * [Home](./Home)
 
 * **Getting Started**
+  * [🚀 Quick Start Guide](./Quick-Start)
   * [An Example of LiteLLM Configuration](./An-Example-of-LiteLLM-Configuration)
   * [Agent Architecture Guide](./AGENTS.md)
   * [Project Roadmap](./TODOS.md)
