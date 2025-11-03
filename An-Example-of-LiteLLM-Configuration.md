@@ -214,9 +214,129 @@ curl -s http://localhost:4000/v1/embeddings \
     "model":"vercel/text-embedding-005",
     "input":"Cache me if you can."
   }' | jq '.data[0].embedding | length'
+
+# 3) Cache performance test
+curl -s http://localhost:4000/v1/chat/completions \
+  -H 'content-type: application/json' \
+  -d '{
+    "model":"vercel/gemini-2.5-pro",
+    "temperature":0,
+    "messages":[
+      {"role":"system","content":"You are helpful."},
+      {"role":"user","content":"What is 2+2?"}
+    ]
+  }' | jq '.usage.total_tokens'
 ```
 
-If the second call returns a 3k-ish vector length, you’re using a high-fidelity embedding space.
+If the second call returns a 3k-ish vector length, you're using a high-fidelity embedding space. Run the third command twice to verify caching (second call should be much faster).
+
+## Production Optimization
+
+### Performance Tuning
+
+```yaml
+# Production optimizations
+litellm_settings:
+  # Connection pooling
+  num_retries: 3
+  timeout: 30.0
+  request_timeout: 25.0
+
+  # Rate limiting
+  rpm_limit: 1000
+  tpm_limit: 100000
+
+  # Advanced caching
+  cache: true
+  cache_params:
+    type: redis
+    # Use Redis Cluster for production
+    cluster_mode: true
+    cluster_nodes:
+      - host: redis-node-1
+        port: 6379
+      - host: redis-node-2
+        port: 6379
+      - host: redis-node-3
+        port: 6379
+
+  # Semantic cache optimizations
+  semantic_cache: true
+  semantic_cache_params:
+    # Batching for better throughput
+    batch_size: 100
+    # Async embedding requests
+    async_embeddings: true
+    # Pre-warm cache with common prompts
+    prewarm_prompts:
+      - "You are a helpful assistant."
+      - "Explain this code:"
+      - "Write a function to:"
+```
+
+### Cost Optimization
+
+```yaml
+# Cost-aware routing
+model_list:
+  # Cost-optimized routing
+  - model_name: "auto/gpt-5"
+    litellm_params:
+      model: "vercel_ai_gateway/openai/gpt-5"
+      api_key: ${VERCEL_AI_GATEWAY_API_KEY}
+      # Route to cheaper models for simple tasks
+      fallbacks: ["vercel/gpt-5-mini", "vercel/gemini-2.5-flash"]
+
+  # Budget-optimized models for high-volume tasks
+  - model_name: "budget/claude-3.5-haiku"
+    litellm_params:
+      model: "anthropic/claude-3-5-haiku"
+      api_key: ${ANTHROPIC_API_KEY}
+
+# Request routing rules
+router:
+  rules:
+    - name: "code_generation"
+      condition: "contains_code_snippet"
+      preferred_models: ["vercel/grok-code-fast-1", "budget/claude-3.5-haiku"]
+      max_cost_per_request: 0.05
+
+    - name: "simple_qa"
+      condition: "question_count < 3"
+      preferred_models: ["budget/claude-3.5-haiku", "vercel/gemini-2.5-flash"]
+      max_cost_per_request: 0.01
+```
+
+### Multi-Region Deployment
+
+```yaml
+# Multi-region LiteLLM setup
+general_settings:
+  # Global health checks
+  health_check: true
+  health_check_interval: 30
+
+model_list:
+  # Regional routing with failover
+  - model_name: "us-central/gpt-5"
+    litellm_params:
+      model: "vercel_ai_gateway/openai/gpt-5"
+      api_base: "https://gateway.vercel.ai"
+      region: "us-central1"
+    fallbacks: ["europe-west1/gpt-5", "asia-southeast1/gpt-5"]
+
+  - model_name: "europe-west1/gpt-5"
+    litellm_params:
+      model: "vercel_ai_gateway/openai/gpt-5"
+      api_base: "https://gateway.vercel.ai"
+      region: "europe-west1"
+
+# Region-aware caching
+cache_config:
+  region_local_cache: true
+  global_cache_sync: true
+  sync_interval: 300  # 5 minutes
+```
 
 ---
 
