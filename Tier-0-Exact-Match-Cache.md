@@ -1,5 +1,3 @@
-## `Tier-0-Exact-Match-Cache.md`
-
 # Tier-0 Exact-Match Cache (Canonicalization + Hashing)
 
 A tiny reverse proxy that runs **in front of LiteLLM** and returns hits **before** any model call, by hashing canonicalized requests.

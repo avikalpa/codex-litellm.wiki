@@ -1,5 +1,3 @@
-## `Agentic-CLI-Cost-Playbook.md`
-
 # Agentic CLI Cost Playbook
 
 A quick, reproducible way to keep daily spend under control without gutting quality.

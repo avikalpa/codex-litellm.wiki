@@ -1,4 +1,4 @@
-# An Example of LiteLLM Configuration (codex-litellm)
+# LiteLLM Configuration Example
 
 This page shows a **production-leaning** LiteLLM proxy configuration that balances **speed, cost, and cache-hit rates** using:
 

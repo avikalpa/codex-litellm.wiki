@@ -1,5 +1,3 @@
-## `KV-Cache-vs-Redis-vs-Semantic.md`
-
 # KV Cache vs Redis vs Semantic
 
 **Three different beasts** that sometimes get conflated.
