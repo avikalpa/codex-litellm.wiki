@@ -75,6 +75,7 @@ codex-litellm --version
 
 # Optional: Create convenient alias
 echo 'alias cdxl="codex-litellm"' >> ~/.bashrc
+# Optional: For complete separation from upstream codex config:
 echo 'alias cdxl="CODEX_HOME=~/.codex-litellm codex-litellm"' >> ~/.bashrc
 source ~/.bashrc
 ```
@@ -92,6 +93,7 @@ codex-litellm --version
 
 # Optional: Create convenient alias
 echo 'alias cdxl="codex-litellm"' >> ~/.bashrc
+# Optional: For complete separation from upstream codex config:
 echo 'alias cdxl="CODEX_HOME=~/.codex-litellm codex-litellm"' >> ~/.bashrc
 source ~/.bashrc
 ```
@@ -166,6 +168,8 @@ codex-litellm
 ```
 
 After setting up the alias, you can use `cdxl` instead of `codex-litellm` in all commands.
+
+**Note**: The `CODEX_HOME` override alias is optional - use it only if you want complete separation of configuration data between this fork and the upstream OpenAI Codex CLI.
 
 ## Troubleshooting
 
