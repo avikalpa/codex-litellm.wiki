@@ -1,263 +1,231 @@
 # Quick Start Guide
 
-Get codex-litellm running in under 5 minutes on any platform. This guide covers the fastest path from zero to working CLI with LiteLLM backend.
+This guide provides a step-by-step setup process for deploying codex-litellm with a LiteLLM backend. The workflow requires first establishing a LiteLLM endpoint, then installing and configuring the codex-litellm client.
 
-## 🚀 TL;DR - One Command Setup
+## Prerequisites
 
+Before beginning, ensure you have:
+- Node.js 18+ installed
+- Access to at least one LLM provider API key
+- Command line access
+
+## Step 1: LiteLLM Backend Setup
+
+### Option A: LiteLLM Cloud Service (Recommended for Production)
+
+Set up LiteLLM Cloud or use a managed service and obtain your endpoint URL and API key.
+
+### Option B: Self-Hosted LiteLLM Server
+
+#### Docker Deployment
 ```bash
-# Install and run in one command
-npx @avikalpa/codex-litellm exec "hello world"
+# Create LiteLLM configuration
+cat > litellm-config.yaml << 'EOF'
+model_list:
+  - model_name: "gpt-4"
+    litellm_params:
+      model: "openai/gpt-4"
+      api_key: "your-openai-api-key"
+
+litellm_settings:
+  drop_params: ["stream", "tools", "tool_choice"]
+EOF
+
+# Deploy LiteLLM with Docker
+docker run -d -p 4000:4000 \
+  -v $(pwd)/litellm-config.yaml:/app/config.yaml \
+  --name litellm-server \
+  litellm/litellm:latest \
+  --config /app/config.yaml --port 4000
+
+# Verify LiteLLM is running
+curl http://localhost:4000/v1/models
 ```
 
-That's it! The CLI will guide you through LiteLLM setup automatically.
-
-## 📋 Platform-Specific Installation
-
-### macOS / Linux / Windows
-
-#### Option 1: NPM (Recommended)
+#### Python Installation
 ```bash
-# Global installation
+# Install LiteLLM
+pip install litellm
+
+# Create configuration file
+cat > litellm-config.yaml << 'EOF'
+model_list:
+  - model_name: "gpt-4"
+    litellm_params:
+      model: "openai/gpt-4"
+      api_key: "your-openai-api-key"
+EOF
+
+# Start LiteLLM server
+litellm --config litellm-config.yaml --port 4000
+```
+
+## Step 2: codex-litellm Installation
+
+### Platform-Specific Installation
+
+#### macOS, Linux, and Windows
+```bash
+# Global installation via npm
 npm install -g @avikalpa/codex-litellm
 
-# Test installation
-codex-litellm exec "What is 2+2?"
+# Verify installation
+codex-litellm --version
 ```
 
-#### Option 2: NPX (No installation)
+#### Termux (Android)
 ```bash
-# Run directly without installing
-npx @avikalpa/codex-litellm exec "hello world"
-```
-
-### Termux (Android)
-
-```bash
-# Update packages
+# Install dependencies
 pkg update && pkg upgrade
-
-# Install required dependencies
-pkg install nodejs npm git
+pkg install nodejs npm
 
 # Install codex-litellm
 npm install -g @avikalpa/codex-litellm
 
-# Test installation
-codex-litellm exec "test from termux"
+# Verify installation
+codex-litellm --version
 ```
 
-### OpenWrt
-
+#### OpenWrt
 ```bash
-# Install Node.js if not present
+# Install Node.js runtime
 opkg update
 opkg install node node-npm
 
 # Install codex-litellm
 npm install -g @avikalpa/codex-litellm
 
-# Test installation
-codex-litellm exec "test from openwrt"
+# Verify installation
+codex-litellm --version
 ```
 
-## ⚙️ LiteLLM Backend Setup
+## Step 3: Environment Configuration
 
-### Option 1: Use Vercel AI Gateway (Easiest)
+Configure codex-litellm to connect to your LiteLLM backend:
 
 ```bash
-# Set your Vercel AI Gateway key
-export LITELLM_API_KEY="sk-vercel-..."
-export LITELLM_BASE_URL="https://gateway.vercel.ai"
+# Set LiteLLM connection parameters
+export LITELLM_API_KEY="your-litellm-api-key"
+export LITELLM_BASE_URL="http://localhost:4000"  # Use your LiteLLM endpoint
 
-# Test the setup
-codex-litellm exec "test with vercel gateway"
+# Optional: Configure workspace location
+export CODEX_HOME="$HOME/.codex-litellm"
 ```
 
-### Option 2: Quick LiteLLM Docker Setup
+## Step 4: Initial Configuration
+
+Create the initial configuration file:
 
 ```bash
-# Create quick litellm config
-cat > litellm-config.yaml << 'EOF'
-model_list:
-  - model_name: "gpt-4"
-    litellm_params:
-      model: "openai/gpt-4"
-      api_key: "your-openai-key"
+# Create configuration directory
+mkdir -p $CODEX_HOME
 
-litellm_settings:
-  drop_params: ["stream", "tools", "tool_choice"]  # Basic compatibility
+# Create basic configuration
+cat > $CODEX_HOME/config.toml << 'EOF'
+[general]
+model_provider = "litellm"
+api_base = "http://localhost:4000"
+
+[litellm]
+api_key = "your-litellm-api-key"
 EOF
-
-# Start LiteLLM proxy
-docker run -p 4000:4000 \
-  -v $(pwd)/litellm-config.yaml:/app/config.yaml \
-  litellm/litellm:latest \
-  --config /app/config.yaml --port 4000
-
-# In another terminal, set environment
-export LITELLM_API_KEY="your-key"
-export LITELLM_BASE_URL="http://localhost:4000"
-
-# Test with local proxy
-codex-litellm exec "test with local litellm"
 ```
 
-### Option 3: Quick Python LiteLLM Server
+## Step 5: Verification and Testing
 
+### Test Basic Functionality
 ```bash
-# Install LiteLLM
-pip install litellm
-
-# Create quick server
-cat > quick_litellm.py << 'EOF'
-from litellm import completion
-from fastapi import FastAPI
-from pydantic import BaseModel
-import uvicorn
-
-app = FastAPI()
-
-class ChatRequest(BaseModel):
-    model: str
-    messages: list
-    temperature: float = 0.7
-
-@app.post("/v1/chat/completions")
-async def chat_completions(request: ChatRequest):
-    response = completion(
-        model=request.model,
-        messages=request.messages,
-        temperature=request.temperature
-    )
-    return response
-
-if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=4000)
-EOF
-
-# Start the server
-python quick_litellm.py &
-
-# Set environment variables
-export LITELLM_API_KEY="your-openai-key"  # or other provider key
-export LITELLM_BASE_URL="http://localhost:4000"
-
-# Test
-codex-litellm exec "test with python litellm"
-```
-
-## 🔧 Environment Variables
-
-### Required Variables
-
-```bash
-# Set these before running codex-litellm
-export LITELLM_API_KEY="your-api-key"
-export LITELLM_BASE_URL="your-litellm-endpoint"
-```
-
-### Optional Variables
-
-```bash
-# Custom workspace (default: ~/.codex-litellm)
-export CODEX_HOME="/path/to/your/workspace"
-
-# Enable debug logging
-export RUST_LOG="debug"
-
-# Context window size (default: 130000)
-export CODEX_CONTEXT_LENGTH="130000"
-```
-
-## 🧪 Quick Test Suite
-
-### Test 1: Basic Chat
-```bash
+# Test simple query
 codex-litellm exec "What is the capital of France?"
-```
 
-### Test 2: Code Generation
-```bash
+# Test code generation
 codex-litellm exec "Write a Python function to calculate factorial"
 ```
 
-### Test 3: Tool Usage
+### Test Advanced Features
 ```bash
-codex-litellm exec "List files in current directory and show sizes"
+# Test tool usage
+codex-litellm exec "List files in current directory and show their sizes"
+
+# Test interactive mode
+codex-litellm
 ```
 
-### Test 4: Interactive Mode
-```bash
-codex-litellm chat
-# Then type your messages interactively
-```
+## Troubleshooting
 
-## 🔍 Troubleshooting
+### Common Issues
 
-### "No assistant message" Error
+#### Connection Errors
 ```bash
-# Check LiteLLM connection
+# Verify LiteLLM server accessibility
 curl -H "Authorization: Bearer $LITELLM_API_KEY" \
      "$LITELLM_BASE_URL/v1/models"
 
-# Common fixes:
-# 1. Verify API key is correct
-# 2. Check LiteLLM server is running
-# 3. Ensure network connectivity
+# Check network connectivity
+ping -c 3 $(echo $LITELLM_BASE_URL | sed 's|https\?://||' | cut -d: -f1)
 ```
 
-### Installation Issues
+#### Installation Problems
 ```bash
 # Clear npm cache
 npm cache clean --force
 
-# Reinstall
+# Reinstall globally
 npm uninstall -g @avikalpa/codex-litellm
 npm install -g @avikalpa/codex-litellm
 ```
 
-### Termux Specific Issues
+#### Configuration Issues
 ```bash
-# Fix storage permissions (if needed)
-termux-setup-storage
+# Verify configuration syntax
+codex-litellm --help
 
-# Update to latest packages
-pkg update && pkg upgrade
+# Check environment variables
+env | grep LITELLM
+env | grep CODEX
 ```
 
-### OpenWrt Specific Issues
+### Platform-Specific Solutions
+
+#### Termux Issues
 ```bash
-# Increase npm timeout if slow network
+# Fix storage permissions if needed
+termux-setup-storage
+
+# Resolve package conflicts
+pkg install clang python make
+```
+
+#### OpenWrt Issues
+```bash
+# Increase npm timeout for slow networks
 npm config set timeout 60000
 
-# Install from specific registry if needed
+# Use alternative npm registry if needed
 npm config set registry https://registry.npmjs.org/
 ```
 
-## 🎯 Next Steps
+## Next Steps
 
-Once you have codex-litellm running:
+After successful setup:
 
-1. **Explore Features**: Try `/model` to switch between different LiteLLM models
-2. **Check Status**: Use `/status` to see usage statistics and configuration
-3. **Configure Caching**: Set up Redis for better performance (see Configuration Guide)
-4. **Production Setup**: Deploy with Docker/Kubernetes (see Production Patterns)
+1. **Explore Configuration Options**: Review the [LiteLLM Configuration Guide](./An-Example-of-LiteLLM-Configuration)
+2. **Deploy in Production**: Follow the [Production Deployment Patterns](./Production-Patterns)
+3. **Set Up Monitoring**: Implement the [Monitoring & Observability Guide](./Monitoring-Guide)
+4. **Review Documentation**: Complete documentation is available in the [Project Wiki](https://github.com/avikalpa/codex-litellm/wiki)
 
-## 📚 Advanced Configuration
+## License Information
 
-For production use and advanced features, see:
-- [LiteLLM Configuration Guide](./An-Example-of-LiteLLM-Configuration)
-- [Production Deployment Patterns](./Production-Patterns)
-- [Monitoring & Observability](./Monitoring-Guide)
+This project is licensed under the MIT License. The upstream OpenAI Codex project uses the Apache License. Please ensure compliance with both licenses when deploying or modifying the software.
 
-## 🆘 Get Help
+## Support
 
-- **Issues**: [GitHub Issues](https://github.com/avikalpa/codex-litellm/issues)
 - **Documentation**: [Project Wiki](https://github.com/avikalpa/codex-litellm/wiki)
-- **Troubleshooting**: [FAQ](./Troubleshooting-FAQ)
+- **Issues**: [GitHub Issues](https://github.com/avikalpa/codex-litellm/issues)
+- **Configuration**: [LiteLLM Documentation](https://docs.litellm.ai/)
 
 ---
 
-**Expected Setup Time**: 2-5 minutes depending on platform and network speed.
+**Expected Setup Time**: 10-15 minutes depending on platform and network speed.
 
-**Minimum Requirements**: Node.js 18+, internet connection, LiteLLM API access.
+**Minimum Requirements**: Node.js 18+, internet connection, LLM provider API access.
